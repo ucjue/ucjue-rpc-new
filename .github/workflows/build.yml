@@ -3,7 +3,8 @@ name: Build Ucjue RPC
 on:
   push:
     paths:
-      - "ucjue-rpc.zip"
+      - "**.zip"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
 
 permissions:
@@ -16,7 +17,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract project
-        run: unzip -q ucjue-rpc.zip -d src
+        run: |
+          ZIP=$(ls -t *.zip | head -n 1)
+          echo "Pakai file: $ZIP"
+          unzip -q "$ZIP" -d src
 
       - uses: actions/setup-java@v4
         with:
@@ -34,6 +38,13 @@ jobs:
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Rename APK
+        run: cp src/UcjueRPC/app/build/outputs/apk/release/app-release.apk UcjueRPC.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Ucjue RPC build ${{ github.run_number }}
+          files: UcjueRPC.apk
         run: cp src/UcjueRPC/app/build/outputs/apk/release/app-release.apk UcjueRPC.apk
 
       - uses: softprops/action-gh-release@v2
